@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuroLearn: From Brains to Bots</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  
+  <!-- Babel for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
+    
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(168, 85, 247, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
+    }
+    .pulse-marker {
+      animation: pulse-ring 2s infinite;
+    }
+
+    /* Signal Flow Animation */
+    @keyframes flow {
+      from { background-position: 0 0; }
+      to { background-position: 20px 0; }
+    }
+    .flow-active {
+      background-image: linear-gradient(90deg, rgba(255,255,255,0.2) 25%, transparent 25%, transparent 50%, rgba(255,255,255,0.2) 50%, rgba(255,255,255,0.2) 75%, transparent 75%, transparent);
+      background-size: 20px 20px;
+      animation: flow 1s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans selection:bg-purple-200">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- TRANSLATIONS ---
+    const TRANSLATIONS = {
+      en: {
+        title: "NeuroLearn",
+        step: "Step",
+        of: "of",
+        back: "Back",
+        next: "Next Step",
+        startOver: "Start Over",
+        // Stage 1
+        s1_title: "Meet the Biological Neuron",
+        s1_desc: "Touch the glowing parts of the image to see what they do!",
+        s1_click_prompt: "Click on the Dendrites, Cell Body, Axon, or Terminals!",
+        part_dendrites_title: "Dendrites (The Listeners)",
+        part_dendrites_desc: "These branch-like arms grab information from other neurons. Think of them like ears listening for secrets!",
+        part_soma_title: "Soma / Nucleus (The Thinker)",
+        part_soma_desc: "The cell body. It collects all the signals from the dendrites and decides if the message is important enough to pass on.",
+        part_axon_title: "Axon (The Talker)",
+        part_axon_desc: "A long cable that shoots the message out to the next neuron. It's like a telephone wire wrapped in insulation.",
+        part_synapse_title: "Synapse (The Gap)",
+        part_synapse_desc: "The end of the line! Neurons don't actually touch; they shoot chemicals across a tiny gap here to talk to the next dendrite.",
+        // Stage 2
+        s2_title: "Copying Nature",
+        s2_desc: "Scientists looked at the biological neuron and turned it into math. See the connection?",
+        bio_neuron: "Biological Neuron",
+        art_neuron: "Artificial Neuron",
+        inputs: "Inputs",
+        process: "Process",
+        output: "Output",
+        weights_label: "Weights",
+        big_trans_title: "The Big Translation",
+        big_trans_desc_1: "Biology sends chemical spikes. Computers send numbers.",
+        big_trans_desc_2: "Dendrites become Inputs (x).",
+        big_trans_desc_3: "Synapse Strength becomes Weights (w).",
+        big_trans_desc_4: "The Axon firing becomes the Output (y).",
+        // Stage 3
+        s3_title: "The Party Decider",
+        s3_desc: "Configure the Inputs (Facts) and adjust the Synapse Weights (Importance) to spark the brain!",
+        inputs_x: "Inputs (x)",
+        weights_w: "Weights (w)",
+        neuron_y: "Neuron (y)",
+        sum: "Sum",
+        threshold: "Threshold",
+        calc: "Calculation",
+        decision_go: "LET'S GO!",
+        decision_stay: "STAY HOME",
+        label_friends: "Friends",
+        label_pizza: "Pizza",
+        label_rain: "Rain",
+        // Stage 4
+        s4_journey: "Journey Complete!",
+        step1_title: "1. Biology",
+        step1_desc: "We saw how neurons listen (dendrites) and speak (axon).",
+        step2_title: "2. Math",
+        step2_desc: "We translated biology into Inputs (x) and Weights (w).",
+        step3_title: "3. Learning",
+        step3_desc: "We trained a single neuron to make the right decision.",
+        step4_title: "4. The Network",
+        step4_desc: "Now, imagine connecting billions of these together...",
+        final_title: "This is a Neural Network",
+        final_desc: "What you just built is the fundamental building block of Artificial Intelligence. By stacking layers of these simple mathematical neurons, computers can learn to see, hear, and understand.",
+        final_tag: "Biology + Math = Intelligence"
+      },
+      de: {
+        title: "NeuroLearn",
+        step: "Schritt",
+        of: "von",
+        back: "Zurück",
+        next: "Nächster Schritt",
+        startOver: "Neustart",
+        s1_title: "Das Biologische Neuron",
+        s1_desc: "Berühre die leuchtenden Teile des Bildes, um zu sehen, was sie tun!",
+        s1_click_prompt: "Klicke auf Dendriten, Zellkörper, Axon oder Endknöpfchen!",
+        part_dendrites_title: "Dendriten (Die Zuhörer)",
+        part_dendrites_desc: "Diese verzweigten Arme nehmen Informationen von anderen Neuronen auf. Wie Ohren, die Geheimnissen lauschen!",
+        part_soma_title: "Soma / Zellkörper (Der Denker)",
+        part_soma_desc: "Der Zellkörper. Er sammelt alle Signale der Dendriten und entscheidet, ob die Nachricht wichtig genug ist, um weitergegeben zu werden.",
+        part_axon_title: "Axon (Der Sprecher)",
+        part_axon_desc: "Ein langes Kabel, das die Nachricht zum nächsten Neuron schießt. Wie ein isolierter Telefondraht.",
+        part_synapse_title: "Synapse (Der Spalt)",
+        part_synapse_desc: "Endstation! Neuronen berühren sich nicht; sie schießen Chemikalien über diesen winzigen Spalt, um mit dem nächsten Dendriten zu sprechen.",
+        s2_title: "Die Natur kopieren",
+        s2_desc: "Wissenschaftler haben das biologische Neuron in Mathematik verwandelt. Siehst du die Verbindung?",
+        bio_neuron: "Biologisches Neuron",
+        art_neuron: "Künstliches Neuron",
+        inputs: "Eingaben",
+        process: "Prozess",
+        output: "Ausgabe",
+        weights_label: "Gewichte",
+        big_trans_title: "Die Große Übersetzung",
+        big_trans_desc_1: "Biologie sendet chemische Impulse. Computer senden Zahlen.",
+        big_trans_desc_2: "Dendriten werden zu Eingaben (x).",
+        big_trans_desc_3: "Synapsenstärke wird zu Gewichten (w).",
+        big_trans_desc_4: "Das Feuern des Axons wird zur Ausgabe (y).",
+        s3_title: "Der Party-Entscheider",
+        s3_desc: "Konfiguriere die Fakten (Eingaben) und die Wichtigkeit (Gewichte), um das Gehirn zu zünden!",
+        inputs_x: "Eingaben (x)",
+        weights_w: "Gewichte (w)",
+        neuron_y: "Neuron (y)",
+        sum: "Summe",
+        threshold: "Schwelle",
+        calc: "Berechnung",
+        decision_go: "LOS GEHT'S!",
+        decision_stay: "ZUHAUSE BLEIBEN",
+        label_friends: "Freunde",
+        label_pizza: "Pizza",
+        label_rain: "Regen",
+        s4_journey: "Reise beendet!",
+        step1_title: "1. Biologie",
+        step1_desc: "Wir haben gesehen, wie Neuronen zuhören (Dendriten) und sprechen (Axon).",
+        step2_title: "2. Mathematik",
+        step2_desc: "Wir haben Biologie in Eingaben (x) und Gewichte (w) übersetzt.",
+        step3_title: "3. Lernen",
+        step3_desc: "Wir haben ein einzelnes Neuron trainiert, die richtige Entscheidung zu treffen.",
+        step4_title: "4. Das Netzwerk",
+        step4_desc: "Stell dir nun vor, Milliarden davon miteinander zu verbinden...",
+        final_title: "Das ist ein Neuronales Netz",
+        final_desc: "Was du gerade gebaut hast, ist der Grundbaustein der Künstlichen Intelligenz. Durch das Stapeln dieser einfachen mathematischen Neuronen können Computer lernen zu sehen, zu hören und zu verstehen.",
+        final_tag: "Biologie + Mathematik = Intelligenz"
+      },
+      pt: {
+        title: "NeuroLearn",
+        step: "Passo",
+        of: "de",
+        back: "Voltar",
+        next: "Próximo",
+        startOver: "Reiniciar",
+        s1_title: "O Neurônio Biológico",
+        s1_desc: "Toque nas partes brilhantes da imagem para ver o que elas fazem!",
+        s1_click_prompt: "Clique nos Dendritos, Corpo Celular, Axônio ou Terminais!",
+        part_dendrites_title: "Dendritos (Os Ouvintes)",
+        part_dendrites_desc: "Esses braços ramificados captam informações de outros neurônios. Pense neles como ouvidos escutando segredos!",
+        part_soma_title: "Soma / Corpo Celular (O Pensador)",
+        part_soma_desc: "O corpo da célula. Ele coleta todos os sinais dos dendritos e decide se a mensagem é importante o suficiente para passar adiante.",
+        part_axon_title: "Axônio (O Falante)",
+        part_axon_desc: "Um longo cabo que dispara a mensagem para o próximo neurônio. É como um fio de telefone isolado.",
+        part_synapse_title: "Sinapse (A Lacuna)",
+        part_synapse_desc: "Fim da linha! Neurônios não se tocam; eles disparam químicos através dessa pequena lacuna para falar com o próximo dendrito.",
+        s2_title: "Copiando a Natureza",
+        s2_desc: "Cientistas olharam para o neurônio biológico e o transformaram em matemática. Vê a conexão?",
+        bio_neuron: "Neurônio Biológico",
+        art_neuron: "Neurônio Artificial",
+        inputs: "Entradas",
+        process: "Processo",
+        output: "Saída",
+        weights_label: "Pesos",
+        big_trans_title: "A Grande Tradução",
+        big_trans_desc_1: "A biologia envia picos químicos. Computadores enviam números.",
+        big_trans_desc_2: "Dendritos tornam-se Entradas (x).",
+        big_trans_desc_3: "Força da Sinapse torna-se Pesos (w).",
+        big_trans_desc_4: "O disparo do Axônio torna-se a Saída (y).",
+        s3_title: "O Decisor da Festa",
+        s3_desc: "Configure as Entradas (Fatos) e ajuste os Pesos (Importância) para ativar o cérebro!",
+        inputs_x: "Entradas (x)",
+        weights_w: "Pesos (w)",
+        neuron_y: "Neurônio (y)",
+        sum: "Soma",
+        threshold: "Limiar",
+        calc: "Cálculo",
+        decision_go: "VAMOS!",
+        decision_stay: "FICAR EM CASA",
+        label_friends: "Amigos",
+        label_pizza: "Pizza",
+        label_rain: "Chuva",
+        s4_journey: "Jornada Completa!",
+        step1_title: "1. Biologia",
+        step1_desc: "Vimos como os neurônios ouvem (dendritos) e falam (axônio).",
+        step2_title: "2. Matemática",
+        step2_desc: "Traduzimos biologia em Entradas (x) e Pesos (w).",
+        step3_title: "3. Aprendizado",
+        step3_desc: "Treinamos um único neurônio para tomar a decisão certa.",
+        step4_title: "4. A Rede",
+        step4_desc: "Agora, imagine conectar bilhões desses juntos...",
+        final_title: "Isso é uma Rede Neural",
+        final_desc: "O que você acabou de construir é o bloco fundamental da Inteligência Artificial. Empilhando camadas desses neurônios matemáticos simples, computadores podem aprender a ver, ouvir e entender.",
+        final_tag: "Biologia + Matemática = Inteligência"
+      },
+      es: {
+        title: "NeuroLearn",
+        step: "Paso",
+        of: "de",
+        back: "Atrás",
+        next: "Siguiente",
+        startOver: "Reiniciar",
+        s1_title: "El Neurona Biológica",
+        s1_desc: "¡Toca las partes brillantes de la imagen para ver qué hacen!",
+        s1_click_prompt: "¡Haz clic en las Dendritas, Cuerpo Celular, Axón o Terminales!",
+        part_dendrites_title: "Dendritas (Los Oyentes)",
+        part_dendrites_desc: "Estos brazos ramificados captan información de otras neuronas. ¡Piénsalo como oídos escuchando secretos!",
+        part_soma_title: "Soma / Cuerpo Celular (El Pensador)",
+        part_soma_desc: "El cuerpo de la célula. Recoge todas las señales de las dendritas y decide si el mensaje es lo suficientemente importante como para pasarlo.",
+        part_axon_title: "Axón (El Hablante)",
+        part_axon_desc: "Un cable largo que dispara el mensaje a la siguiente neurona. Es como un cable telefónico aislado.",
+        part_synapse_title: "Sinapsis (La Brecha)",
+        part_synapse_desc: "¡Fin de la línea! Las neuronas no se tocan; disparan químicos a través de esta pequeña brecha para hablar con la siguiente dendrita.",
+        s2_title: "Copiando a la Naturaleza",
+        s2_desc: "Los científicos miraron la neurona biológica y la convirtieron en matemáticas. ¿Ves la conexión?",
+        bio_neuron: "Neurona Biológica",
+        art_neuron: "Neurona Artificial",
+        inputs: "Entradas",
+        process: "Proceso",
+        output: "Salida",
+        weights_label: "Pesos",
+        big_trans_title: "La Gran Traducción",
+        big_trans_desc_1: "La biología envía picos químicos. Las computadoras envían números.",
+        big_trans_desc_2: "Las dendritas se convierten en Entradas (x).",
+        big_trans_desc_3: "La fuerza de la sinapsis se convierte en Pesos (w).",
+        big_trans_desc_4: "El disparo del Axón se convierte en la Salida (y).",
+        s3_title: "El Decisor de Fiesta",
+        s3_desc: "¡Configura las Entradas (Hechos) y ajusta los Pesos (Importancia) para encender el cerebro!",
+        inputs_x: "Entradas (x)",
+        weights_w: "Pesos (w)",
+        neuron_y: "Neurona (y)",
+        sum: "Suma",
+        threshold: "Umbral",
+        calc: "Cálculo",
+        decision_go: "¡VAMOS!",
+        decision_stay: "QUEDARSE EN CASA",
+        label_friends: "Amigos",
+        label_pizza: "Pizza",
+        label_rain: "Lluvia",
+        s4_journey: "¡Jornada Completa!",
+        step1_title: "1. Biología",
+        step1_desc: "Vimos cómo las neuronas escuchan (dendritas) y hablan (axón).",
+        step2_title: "2. Matemáticas",
+        step2_desc: "Tradujimos la biología en Entradas (x) y Pesos (w).",
+        step3_title: "3. Aprendizaje",
+        step3_desc: "Entrenamos una sola neurona para tomar la decisión correcta.",
+        step4_title: "4. La Red",
+        step4_desc: "Ahora, imagina conectar miles de millones de estos juntos...",
+        final_title: "Esto es una Red Neuronal",
+        final_desc: "Lo que acabas de construir es el bloque fundamental de la Inteligencia Artificial. Apilando capas de estas neuronas matemáticas simples, las computadoras pueden aprender a ver, escuchar y entender.",
+        final_tag: "Biología + Matemáticas = Inteligencia"
+      }
+    };
+
+    // --- ICONS (Inline to prevent library loading errors) ---
+    const Brain = ({ size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>
+    );
+    const ArrowRight = ({ size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    );
+    const RefreshCw = ({ size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+    );
+    const Activity = ({ size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    );
+    const CheckCircle = ({ size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    );
+    const XCircle = ({ size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+    );
+    const Globe = ({ size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+    );
+
+
+    // --- MAIN APP COMPONENT ---
+    const App = () => {
+      const [stage, setStage] = useState(0);
+      const [lang, setLang] = useState('en');
+      const t = TRANSLATIONS[lang];
+
+      const nextStage = () => setStage(prev => Math.min(prev + 1, 3));
+      const prevStage = () => setStage(prev => Math.max(prev - 1, 0));
+      const reset = () => setStage(0);
+
+      const languages = [
+        { code: 'en', label: 'English' },
+        { code: 'de', label: 'Deutsch' },
+        { code: 'pt', label: 'Português' },
+        { code: 'es', label: 'Español' }
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* Header */}
+          <header className="bg-white border-b border-slate-200 p-4 sticky top-0 z-50 shadow-sm">
+            <div className="max-w-6xl mx-auto flex justify-between items-center">
+              <div className="flex items-center gap-2 text-purple-600">
+                <Brain size={32} />
+                <h1 className="text-xl font-bold tracking-tight hidden md:block">{t.title}</h1>
+              </div>
+
+              {/* Steps and Language Selector */}
+              <div className="flex items-center gap-6">
+                 <div className="flex gap-2 text-sm font-medium text-slate-500">
+                    {[0, 1, 2, 3].map((s) => (
+                      <div 
+                        key={s}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                          stage === s ? 'bg-purple-600 text-white shadow-md scale-110' : 
+                          stage > s ? 'bg-green-500 text-white' : 'bg-slate-200'
+                        }`}
+                      >
+                        {s + 1}
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <div className="h-8 w-px bg-slate-200"></div>
+
+                  <div className="relative group">
+                    <button className="flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-purple-600 transition-colors">
+                      <Globe size={18} />
+                      <span className="uppercase">{lang}</span>
+                    </button>
+                    <div className="absolute right-0 mt-2 w-32 bg-white rounded-lg shadow-xl border border-slate-100 overflow-hidden hidden group-hover:block animate-fadeIn">
+                       {languages.map(l => (
+                         <button 
+                           key={l.code}
+                           onClick={() => setLang(l.code)}
+                           className={`w-full text-left px-4 py-2 text-sm hover:bg-purple-50 ${lang === l.code ? 'text-purple-600 font-bold bg-purple-50' : 'text-slate-600'}`}
+                         >
+                           {l.label}
+                         </button>
+                       ))}
+                    </div>
+                  </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content Area */}
+          <main className="flex-grow p-4 md:p-8">
+            <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden min-h-[600px] flex flex-col">
+              
+              <div className="flex-grow p-6 md:p-10 relative">
+                {stage === 0 && <StageBiology t={t} />}
+                {stage === 1 && <StageTranslation t={t} />}
+                {stage === 2 && <StagePerceptron t={t} />}
+                {stage === 3 && <StageNetwork t={t} />}
+              </div>
+
+              {/* Navigation Footer */}
+              <div className="bg-slate-50 p-4 border-t border-slate-100 flex justify-between items-center">
+                <button 
+                  onClick={prevStage} 
+                  disabled={stage === 0}
+                  className="px-4 py-2 rounded-lg text-slate-600 hover:bg-slate-200 disabled:opacity-30 disabled:hover:bg-transparent font-medium transition-colors"
+                >
+                  {t.back}
+                </button>
+                <div className="text-slate-400 text-sm italic">
+                  {t.step} {stage + 1} {t.of} 4
+                </div>
+                {stage < 3 ? (
+                  <button 
+                    onClick={nextStage}
+                    className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 shadow-md hover:shadow-lg transition-all flex items-center gap-2 font-bold"
+                  >
+                    {t.next} <ArrowRight size={18} />
+                  </button>
+                ) : (
+                  <button 
+                    onClick={reset}
+                    className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 shadow-md hover:shadow-lg transition-all flex items-center gap-2 font-bold"
+                  >
+                    {t.startOver} <RefreshCw size={18} />
+                  </button>
+                )}
+              </div>
+            </div>
+          </main>
+        </div>
+      );
+    };
+
+    // --- STAGE 1: BIOLOGICAL NEURON ---
+    const StageBiology = ({ t }) => {
+      const [selectedPart, setSelectedPart] = useState(null);
+
+      // Data for the parts
+      const parts = {
+        dendrites: {
+          title: t.part_dendrites_title,
+          desc: t.part_dendrites_desc,
+          color: "bg-pink-400"
+        },
+        soma: {
+          title: t.part_soma_title,
+          desc: t.part_soma_desc,
+          color: "bg-orange-500"
+        },
+        axon: {
+          title: t.part_axon_title,
+          desc: t.part_axon_desc,
+          color: "bg-cyan-400"
+        },
+        synapse: {
+          title: t.part_synapse_title,
+          desc: t.part_synapse_desc,
+          color: "bg-yellow-400"
+        }
+      };
+
+      return (
+        <div className="flex flex-col h-full items-center animate-fadeIn">
+          <div className="text-center mb-6">
+            <h2 className="text-3xl font-bold text-slate-800 mb-2">{t.s1_title}</h2>
+            <p className="text-slate-600 max-w-lg mx-auto">
+              {t.s1_desc}
+            </p>
+          </div>
+
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-8 w-full flex-grow">
+            
+            {/* IMAGE CONTAINER WITH HOTSPOTS */}
+            <div className="relative w-full max-w-lg rounded-xl overflow-hidden shadow-lg border-2 border-slate-100 bg-white">
+              {/* IMPORTANT: Ensure 'Neuron Image.jpg' is in the same folder as this HTML file */}
+              <img 
+                src="Neuron_Image.jpg" 
+                alt="Biological Neuron Diagram" 
+                className="w-full h-auto object-contain select-none"
+              />
+              
+              {/* Overlay Hotspots */}
+              
+              {/* 1. Dendrites (Left branches) */}
+              <button 
+                onClick={() => setSelectedPart('dendrites')}
+                className={`absolute top-0 left-0 w-[20%] h-[60%] hover:bg-pink-500/20 transition-colors cursor-pointer group focus:outline-none ${selectedPart === 'dendrites' ? 'bg-pink-500/30 ring-4 ring-pink-400 inset-0' : ''}`}
+              >
+                <div className="absolute top-1/4 left-1/4 w-6 h-6 rounded-full bg-pink-500 opacity-60 pulse-marker group-hover:scale-125 transition-transform"></div>
+                <span className="sr-only">Select Dendrites</span>
+              </button>
+
+              {/* 2. Soma/Nucleus (The big orange cell body) */}
+              <button 
+                onClick={() => setSelectedPart('soma')}
+                className={`absolute top-[10%] left-[12%] w-[18%] h-[60%] rounded-full hover:bg-orange-500/20 transition-colors cursor-pointer group focus:outline-none ${selectedPart === 'soma' ? 'bg-orange-500/30 ring-4 ring-orange-400' : ''}`}
+              >
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-orange-500 opacity-60 pulse-marker group-hover:scale-125 transition-transform"></div>
+                <span className="sr-only">Select Soma</span>
+              </button>
+
+              {/* 3. Axon (The long tail) */}
+              <button 
+                onClick={() => setSelectedPart('axon')}
+                className={`absolute top-[45%] left-[43%] w-[40%] h-[20%] rotate-3 hover:bg-cyan-500/20 transition-colors cursor-pointer group focus:outline-none ${selectedPart === 'axon' ? 'bg-cyan-500/30 ring-4 ring-cyan-400' : ''}`}
+              >
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-cyan-400 opacity-60 pulse-marker group-hover:scale-125 transition-transform"></div>
+                <span className="sr-only">Select Axon</span>
+              </button>
+
+              {/* 4. Synapse (The terminals on the right) */}
+              <button 
+                onClick={() => setSelectedPart('synapse')}
+                className={`absolute bottom-[10%] right-0 w-[17%] h-[50%] hover:bg-yellow-500/20 transition-colors cursor-pointer group focus:outline-none ${selectedPart === 'synapse' ? 'bg-yellow-500/30 ring-4 ring-yellow-400' : ''}`}
+              >
+                <div className="absolute bottom-1/3 right-1/3 w-6 h-6 rounded-full bg-yellow-400 opacity-60 pulse-marker group-hover:scale-125 transition-transform"></div>
+                <span className="sr-only">Select Synapse</span>
+              </button>
+
+            </div>
+
+            {/* INFO CARD */}
+            <div className="w-full max-w-sm min-h-[200px]">
+              {selectedPart ? (
+                <div className="p-6 rounded-xl border-2 h-full transition-all animate-slideUp bg-white border-purple-100 shadow-sm">
+                  <h3 className="text-xl font-bold mb-3 flex items-center gap-2">
+                    <span className={`w-4 h-4 rounded-full ${parts[selectedPart].color}`}></span>
+                    {parts[selectedPart].title}
+                  </h3>
+                  <p className="text-slate-600 leading-relaxed text-lg">
+                    {parts[selectedPart].desc}
+                  </p>
+                </div>
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-xl text-slate-400 bg-slate-50 p-6">
+                  <Activity size={32} className="mb-2 opacity-50" />
+                  <p className="text-center font-medium">{t.s1_click_prompt}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // --- STAGE 2: TRANSLATION ---
+    const StageTranslation = ({ t }) => {
+      const [morphed, setMorphed] = useState(false);
+
+      return (
+        <div className="flex flex-col h-full items-center animate-fadeIn">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl font-bold text-slate-800 mb-2">{t.s2_title}</h2>
+            <p className="text-slate-600 max-w-lg mx-auto">
+              {t.s2_desc}
+            </p>
+          </div>
+
+          <div className="flex-grow flex flex-col items-center justify-center w-full">
+            <div className="relative w-full max-w-3xl h-80 flex items-center justify-between px-4">
+              
+              {/* Left: Bio Representation */}
+              <div className={`transition-all duration-1000 transform ${morphed ? 'opacity-30 blur-sm scale-90' : 'opacity-100 scale-100'}`}>
+                <h3 className="text-center font-bold text-pink-600 mb-4">{t.bio_neuron}</h3>
+  
+                     <img 
+                src="Neuron_Image.jpg" 
+                alt="Biological Neuron Diagram" 
+                className="w-full h-auto object-contain select-none max-h-48"
+              />
+                   
+  
+                <div className="flex justify-between text-xs font-bold text-slate-500 px-4 mt-2">
+                  <span>{t.inputs}</span>
+                  <span>{t.process}</span>
+                  <span>{t.output}</span>
+                </div>
+              </div>
+
+              {/* Morph Button */}
+              <button 
+                onClick={() => setMorphed(!morphed)}
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 bg-slate-800 text-white p-4 rounded-full hover:scale-110 hover:bg-slate-700 transition-all shadow-xl border-4 border-white"
+              >
+                {morphed ? <ArrowRight className="rotate-180" size={24} /> : <ArrowRight size={24} />}
+              </button>
+
+              {/* Right: Artificial Representation */}
+              <div className={`transition-all duration-1000 transform ${!morphed ? 'opacity-30 blur-sm scale-90' : 'opacity-100 scale-100'}`}>
+                <h3 className="text-center font-bold text-indigo-600 mb-4">{t.art_neuron}</h3>
+                <svg viewBox="0 0 200 150" className="w-64 h-48 drop-shadow-md bg-white rounded-lg p-2 border border-slate-100">
+                   <g>
+                     {/* Inputs */}
+                     <circle cx="30" cy="40" r="10" className="fill-pink-200 stroke-pink-500 stroke-2" />
+                     <circle cx="30" cy="75" r="10" className="fill-pink-200 stroke-pink-500 stroke-2" />
+                     <circle cx="30" cy="110" r="10" className="fill-pink-200 stroke-pink-500 stroke-2" />
+                     
+                     {/* Lines to Nucleus */}
+                     <line x1="40" y1="40" x2="90" y2="75" stroke="#94A3B8" strokeWidth="2" />
+                     <line x1="40" y1="75" x2="90" y2="75" stroke="#94A3B8" strokeWidth="2" />
+                     <line x1="40" y1="110" x2="90" y2="75" stroke="#94A3B8" strokeWidth="2" />
+
+                     {/* Nucleus (Sum + Activation) */}
+                     <circle cx="110" cy="75" r="35" className="fill-indigo-500" />
+                     <text x="110" y="85" textAnchor="middle" fill="white" fontSize="24" fontWeight="bold">∑</text>
+
+                     {/* Output */}
+                     <line x1="145" y1="75" x2="180" y2="75" stroke="#94A3B8" strokeWidth="4" />
+                     <circle cx="180" cy="75" r="10" className="fill-blue-200 stroke-blue-500 stroke-2" />
+                   </g>
+                </svg>
+                 <div className="flex justify-between text-xs font-bold text-slate-500 px-4 mt-2">
+                  <span>{t.inputs} (x)</span>
+                  <span>{t.weights_label} (w)</span>
+                  <span>{t.output} (y)</span>
+                </div>
+              </div>
+
+            </div>
+
+            <div className="bg-blue-50 p-6 rounded-lg mt-8 max-w-xl text-center border border-blue-100 shadow-sm">
+              <h4 className="font-bold text-blue-800 mb-2 text-lg">{t.big_trans_title}</h4>
+              <p className="text-blue-700">
+                {t.big_trans_desc_1} <br/>
+                <strong>{t.big_trans_desc_2}</strong><br/>
+                <strong>{t.big_trans_desc_3}</strong><br/>
+                <strong>{t.big_trans_desc_4}</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // --- STAGE 3: PERCEPTRON GAME ---
+    const StagePerceptron = ({ t }) => {
+      const [inputs, setInputs] = useState({
+        friends: 0,
+        food: 0,
+        rain: 0
+      });
+
+      const [weights, setWeights] = useState({
+        friends: 2,
+        food: 2,
+        rain: -3
+      });
+
+      const threshold = 2;
+
+      const sum = (inputs.friends * weights.friends) + 
+                  (inputs.food * weights.food) + 
+                  (inputs.rain * weights.rain);
+      
+      const output = sum > threshold;
+
+      const toggleInput = (key) => {
+        setInputs(prev => ({ ...prev, [key]: prev[key] === 1 ? 0 : 1 }));
+      };
+
+      const handleWeightChange = (key, val) => {
+        setWeights(prev => ({ ...prev, [key]: parseInt(val) }));
+      };
+
+      return (
+        <div className="flex flex-col h-full animate-fadeIn max-w-5xl mx-auto">
+          <div className="text-center mb-6">
+            <h2 className="text-3xl font-bold text-slate-800 mb-2">{t.s3_title}</h2>
+            <p className="text-slate-600">
+              {t.s3_desc}
+            </p>
+          </div>
+
+          <div className="flex-grow flex flex-col md:flex-row items-center justify-between gap-4 md:gap-8 px-4">
+            
+            {/* COLUMN 1: INPUTS */}
+            <div className="flex flex-col gap-6 w-full md:w-1/4 z-10">
+              <h3 className="text-center font-bold text-slate-400 uppercase tracking-widest text-xs">{t.inputs_x}</h3>
+              
+              <InputButton 
+                label={t.label_friends} emoji="👯‍♀️" active={inputs.friends} 
+                onClick={() => toggleInput('friends')} 
+              />
+              <InputButton 
+                label={t.label_pizza} emoji="🍕" active={inputs.food} 
+                onClick={() => toggleInput('food')} 
+              />
+              <InputButton 
+                label={t.label_rain} emoji="🌧️" active={inputs.rain} 
+                onClick={() => toggleInput('rain')} 
+              />
+            </div>
+
+            {/* COLUMN 2: WEIGHTS (The "Wires") */}
+            <div className="flex flex-col gap-6 w-full md:w-1/3 relative">
+               <h3 className="text-center font-bold text-slate-400 uppercase tracking-widest text-xs mb-2">{t.weights_w}</h3>
+               
+               {/* Wire 1 */}
+               <SynapseWire 
+                 active={inputs.friends === 1} 
+                 weight={weights.friends} 
+                 onChange={(v) => handleWeightChange('friends', v)}
+               />
+               
+               {/* Wire 2 */}
+               <SynapseWire 
+                 active={inputs.food === 1} 
+                 weight={weights.food} 
+                 onChange={(v) => handleWeightChange('food', v)}
+               />
+               
+               {/* Wire 3 */}
+               <SynapseWire 
+                 active={inputs.rain === 1} 
+                 weight={weights.rain} 
+                 onChange={(v) => handleWeightChange('rain', v)}
+               />
+            </div>
+
+            {/* COLUMN 3: NEURON (Output) */}
+            <div className="w-full md:w-1/3 flex flex-col items-center justify-center z-10">
+              <h3 className="text-center font-bold text-slate-400 uppercase tracking-widest text-xs mb-4">{t.neuron_y}</h3>
+              
+              <div className={`relative w-48 h-48 rounded-full border-8 flex flex-col items-center justify-center shadow-xl transition-all duration-300 ${output ? 'bg-green-100 border-green-500 scale-110' : 'bg-slate-50 border-slate-300 scale-100'}`}>
+                {/* Pulse Ring */}
+                {output && <div className="absolute inset-0 rounded-full border-4 border-green-400 opacity-50 pulse-marker"></div>}
+                
+                <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">{t.sum}</div>
+                <div className="text-5xl font-black text-slate-800 my-1">{sum}</div>
+                <div className="w-16 h-1 bg-slate-200 rounded-full mb-2"></div>
+                <div className="text-xs font-bold text-slate-500">{t.threshold}: {threshold}</div>
+              </div>
+
+              {/* Output Result */}
+              <div className={`mt-6 px-6 py-3 rounded-xl font-bold text-xl flex items-center gap-3 transition-all ${output ? 'bg-green-600 text-white shadow-lg translate-y-[-5px]' : 'bg-slate-200 text-slate-400'}`}>
+                {output ? (
+                  <> <CheckCircle /> {t.decision_go} </>
+                ) : (
+                  <> <XCircle /> {t.decision_stay} </>
+                )}
+              </div>
+            </div>
+
+          </div>
+
+          {/* MATH EQUATION BAR */}
+          <div className="mt-8 bg-slate-900 text-slate-300 p-4 rounded-xl font-mono text-sm md:text-base text-center shadow-inner">
+             <span className="opacity-50">{t.calc}: </span>
+             <span>({inputs.friends} × {weights.friends})</span> + 
+             <span>({inputs.food} × {weights.food})</span> + 
+             <span>({inputs.rain} × {weights.rain})</span> = 
+             <span className={`font-bold ml-2 text-lg ${output ? 'text-green-400' : 'text-white'}`}>{sum}</span>
+          </div>
+
+        </div>
+      );
+    };
+
+    // --- Sub-components for Perceptron ---
+
+    const InputButton = ({ label, emoji, active, onClick }) => (
+      <button 
+        onClick={onClick}
+        className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all duration-300 w-full group ${active ? 'bg-white border-purple-500 shadow-md translate-x-2' : 'bg-slate-50 border-slate-200 hover:bg-slate-100'}`}
+      >
+        <div className="flex items-center gap-3">
+          <span className="text-2xl">{emoji}</span>
+          <span className={`font-bold ${active ? 'text-purple-700' : 'text-slate-500'}`}>{label}</span>
+        </div>
+        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-sm border transition-colors ${active ? 'bg-purple-600 text-white border-purple-600' : 'bg-slate-200 text-slate-400 border-slate-300'}`}>
+          {active ? 1 : 0}
+        </div>
+      </button>
+    );
+
+    const SynapseWire = ({ active, weight, onChange }) => {
+      // Color logic: Positive = Blue, Negative = Red, Zero = Gray
+      const colorClass = weight > 0 ? 'bg-blue-500' : weight < 0 ? 'bg-red-500' : 'bg-slate-300';
+      const textColor = weight > 0 ? 'text-blue-600' : weight < 0 ? 'text-red-600' : 'text-slate-400';
+      const glowClass = active ? (weight > 0 ? 'shadow-[0_0_10px_rgba(59,130,246,0.5)]' : weight < 0 ? 'shadow-[0_0_10px_rgba(239,68,68,0.5)]' : '') : '';
+
+      return (
+        <div className="relative h-20 flex items-center w-full">
+           {/* The Wire Line */}
+           <div className={`absolute left-0 right-0 h-2 rounded-full transition-all duration-300 ${colorClass} ${active ? 'flow-active opacity-100' : 'opacity-30'} ${glowClass}`}></div>
+           
+           {/* The Slider Container */}
+           <div className="relative z-10 w-full px-2">
+             <div className={`bg-white border-2 p-2 rounded-lg shadow-sm w-full max-w-[200px] mx-auto text-center transition-transform ${active ? 'scale-105 border-slate-400' : 'scale-100 border-slate-200'}`}>
+                <div className={`text-xs font-bold uppercase mb-1 ${textColor}`}>{weight}</div>
+                <input 
+                  type="range" min="-5" max="5" 
+                  value={weight} 
+                  onChange={(e) => onChange(e.target.value)}
+                  className={`w-full h-2 rounded-lg appearance-none cursor-pointer bg-slate-100 accent-slate-600`}
+                />
+             </div>
+           </div>
+        </div>
+      );
+    };
+
+
+    // --- STAGE 4: NETWORK (Updated) ---
+    const StageNetwork = ({ t }) => {
+      const [step, setStep] = useState(0);
+
+      useEffect(() => {
+        const timer = setInterval(() => {
+          setStep(prev => Math.min(prev + 1, 4));
+        }, 1500); // Reveal next step every 1.5s
+        return () => clearInterval(timer);
+      }, []);
+
+      const steps = [
+        { title: t.step1_title, icon: "🧬", desc: t.step1_desc },
+        { title: t.step2_title, icon: "📐", desc: t.step2_desc },
+        { title: t.step3_title, icon: "🎛️", desc: t.step3_desc },
+        { title: t.step4_title, icon: "🧠", desc: t.step4_desc }
+      ];
+
+      return (
+        <div className="flex flex-col h-full items-center animate-fadeIn text-center">
+          <h2 className="text-4xl font-bold text-slate-900 mb-8">{t.s4_journey}</h2>
+          
+          <div className="flex flex-col md:flex-row gap-4 w-full max-w-5xl justify-center items-start mb-10">
+            {steps.map((s, idx) => (
+              <div 
+                key={idx}
+                className={`flex-1 p-4 rounded-xl border-2 transition-all duration-700 transform ${step >= idx + 1 ? 'opacity-100 translate-y-0 bg-white border-purple-100 shadow-lg' : 'opacity-0 translate-y-10 border-transparent'}`}
+              >
+                <div className="text-4xl mb-3">{s.icon}</div>
+                <h3 className="font-bold text-slate-700 mb-2">{s.title}</h3>
+                <p className="text-sm text-slate-500">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className={`transition-all duration-1000 delay-500 ${step >= 4 ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+             <div className="bg-slate-900 text-white p-8 rounded-2xl max-w-3xl mx-auto shadow-2xl relative overflow-hidden">
+               {/* Animated background effect */}
+               <div className="absolute inset-0 bg-gradient-to-r from-purple-900 to-slate-900 z-0"></div>
+               
+               <div className="relative z-10">
+                 <Brain className="w-16 h-16 text-purple-400 mx-auto mb-4 animate-bounce" />
+                 <h3 className="text-2xl font-bold mb-4">{t.final_title}</h3>
+                 <p className="text-lg leading-relaxed text-slate-300 mb-6">
+                   {t.final_desc}
+                 </p>
+                 <div className="inline-block bg-purple-600 px-6 py-2 rounded-full font-bold text-sm shadow-lg animate-pulse">
+                   {t.final_tag}
+                 </div>
+               </div>
+             </div>
+          </div>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
