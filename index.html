@@ -86,7 +86,7 @@
         big_trans_desc_4: "The Axon firing becomes the Output (y).",
         // Stage 3
         s3_title: "The Party Decider",
-        s3_desc: "Configure the Inputs (Facts) and adjust the Synapse Weights (Importance) to spark the brain!",
+        s3_desc: "Configure Inputs (Facts), Weights (Importance), and Bias (Mood) to spark the brain!",
         inputs_x: "Inputs (x)",
         weights_w: "Weights (w)",
         neuron_y: "Neuron (y)",
@@ -98,6 +98,8 @@
         label_friends: "Friends",
         label_pizza: "Pizza",
         label_rain: "Rain",
+        bias_label: "Bias (Mood)",
+        bias_desc: "Your internal mood. Positive bias means you want to go even if the facts say no!",
         // Stage 4
         s4_journey: "Journey Complete!",
         step1_title: "1. Biology",
@@ -144,7 +146,7 @@
         big_trans_desc_3: "Synapsenstärke wird zu Gewichten (w).",
         big_trans_desc_4: "Das Feuern des Axons wird zur Ausgabe (y).",
         s3_title: "Der Party-Entscheider",
-        s3_desc: "Konfiguriere die Fakten (Eingaben) und die Wichtigkeit (Gewichte), um das Gehirn zu zünden!",
+        s3_desc: "Konfiguriere Fakten (Eingaben), Wichtigkeit (Gewichte) und Bias (Laune), um das Gehirn zu zünden!",
         inputs_x: "Eingaben (x)",
         weights_w: "Gewichte (w)",
         neuron_y: "Neuron (y)",
@@ -156,6 +158,8 @@
         label_friends: "Freunde",
         label_pizza: "Pizza",
         label_rain: "Regen",
+        bias_label: "Bias (Laune)",
+        bias_desc: "Deine innere Stimmung. Positiv heißt, du willst sowieso gehen!",
         s4_journey: "Reise beendet!",
         step1_title: "1. Biologie",
         step1_desc: "Wir haben gesehen, wie Neuronen zuhören (Dendriten) und sprechen (Axon).",
@@ -201,7 +205,7 @@
         big_trans_desc_3: "Força da Sinapse torna-se Pesos (w).",
         big_trans_desc_4: "O disparo do Axônio torna-se a Saída (y).",
         s3_title: "O Decisor da Festa",
-        s3_desc: "Configure as Entradas (Fatos) e ajuste os Pesos (Importância) para ativar o cérebro!",
+        s3_desc: "Configure Entradas (Fatos), Pesos (Importância) e Viés (Humor) para ativar o cérebro!",
         inputs_x: "Entradas (x)",
         weights_w: "Pesos (w)",
         neuron_y: "Neurônio (y)",
@@ -213,6 +217,8 @@
         label_friends: "Amigos",
         label_pizza: "Pizza",
         label_rain: "Chuva",
+        bias_label: "Viés (Humor)",
+        bias_desc: "Seu humor interno. Positivo significa que você quer ir mesmo contra os fatos!",
         s4_journey: "Jornada Completa!",
         step1_title: "1. Biologia",
         step1_desc: "Vimos como os neurônios ouvem (dendritos) e falam (axônio).",
@@ -237,7 +243,7 @@
         s1_desc: "¡Toca las partes brillantes de la imagen para ver qué hacen!",
         s1_click_prompt: "¡Haz clic en las Dendritas, Cuerpo Celular, Axón o Terminales!",
         part_dendrites_title: "Dendritas (Los Oyentes)",
-        part_dendrites_desc: "Estos brazos ramificados captan información de otras neuronas. ¡Piénsalo como oídos escuchando secretos!",
+        part_dendrites_desc: "Estos brazos ramificados captam información de otras neuronas. ¡Piénsalo como oídos escuchando secretos!",
         part_soma_title: "Soma / Cuerpo Celular (El Pensador)",
         part_soma_desc: "El cuerpo de la célula. Recoge todas las señales de las dendritas y decide si el mensaje es lo suficientemente importante como para pasarlo.",
         part_axon_title: "Axón (El Hablante)",
@@ -258,7 +264,7 @@
         big_trans_desc_3: "La fuerza de la sinapsis se convierte en Pesos (w).",
         big_trans_desc_4: "El disparo del Axón se convierte en la Salida (y).",
         s3_title: "El Decisor de Fiesta",
-        s3_desc: "¡Configura las Entradas (Hechos) y ajusta los Pesos (Importancia) para encender el cerebro!",
+        s3_desc: "¡Configura Entradas (Hechos), Pesos (Importancia) y Sesgo (Ánimo) para encender el cerebro!",
         inputs_x: "Entradas (x)",
         weights_w: "Pesos (w)",
         neuron_y: "Neurona (y)",
@@ -270,6 +276,8 @@
         label_friends: "Amigos",
         label_pizza: "Pizza",
         label_rain: "Lluvia",
+        bias_label: "Sesgo (Ánimo)",
+        bias_desc: "Tu estado de ánimo interno. ¡Positivo significa que quieres ir incluso si los hechos dicen no!",
         s4_journey: "¡Jornada Completa!",
         step1_title: "1. Biología",
         step1_desc: "Vimos cómo las neuronas escuchan (dendritas) y hablan (axón).",
@@ -461,7 +469,7 @@
             
             {/* IMAGE CONTAINER WITH HOTSPOTS */}
             <div className="relative w-full max-w-lg rounded-xl overflow-hidden shadow-lg border-2 border-slate-100 bg-white">
-              {/* IMPORTANT: Ensure 'Neuron Image.jpg' is in the same folder as this HTML file */}
+              {/* IMPORTANT: Ensure 'NeuronImage.jpg' is in the same folder as this HTML file */}
               <img 
                 src="Neuron_Image.jpg" 
                 alt="Biological Neuron Diagram" 
@@ -635,13 +643,16 @@
         rain: -3
       });
 
+      const [bias, setBias] = useState(0);
+
       const threshold = 2;
 
-      const sum = (inputs.friends * weights.friends) + 
-                  (inputs.food * weights.food) + 
-                  (inputs.rain * weights.rain);
+      const weightedSum = (inputs.friends * weights.friends) + 
+                          (inputs.food * weights.food) + 
+                          (inputs.rain * weights.rain);
       
-      const output = sum > threshold;
+      const totalSum = weightedSum + bias;
+      const output = totalSum > threshold;
 
       const toggleInput = (key) => {
         setInputs(prev => ({ ...prev, [key]: prev[key] === 1 ? 0 : 1 }));
@@ -706,8 +717,27 @@
                />
             </div>
 
-            {/* COLUMN 3: NEURON (Output) */}
-            <div className="w-full md:w-1/3 flex flex-col items-center justify-center z-10">
+            {/* COLUMN 3: NEURON (Output) & BIAS */}
+            <div className="w-full md:w-1/3 flex flex-col items-center justify-center z-10 relative">
+              
+              {/* Bias Control - Placed above Neuron */}
+              <div className="mb-6 w-full max-w-[200px] bg-purple-50 p-3 rounded-xl border-2 border-purple-200 text-center relative shadow-sm hover:shadow-md transition-shadow">
+                <div className="text-xs font-bold text-purple-600 mb-1 flex justify-center items-center gap-1">
+                  {t.bias_label}
+                </div>
+                <input 
+                  type="range" min="-5" max="5" 
+                  value={bias} 
+                  onChange={(e) => setBias(parseInt(e.target.value))}
+                  className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-purple-200 accent-purple-600"
+                />
+                <div className="text-xs font-bold text-purple-800 mt-1">{bias > 0 ? '+' : ''}{bias}</div>
+                
+                {/* Arrow connecting Bias to Neuron */}
+                <div className="absolute -bottom-6 left-1/2 w-0.5 h-6 bg-purple-300"></div>
+                <div className="absolute -bottom-6 left-1/2 w-2 h-2 -translate-x-1 bg-purple-300 rotate-45"></div>
+              </div>
+
               <h3 className="text-center font-bold text-slate-400 uppercase tracking-widest text-xs mb-4">{t.neuron_y}</h3>
               
               <div className={`relative w-48 h-48 rounded-full border-8 flex flex-col items-center justify-center shadow-xl transition-all duration-300 ${output ? 'bg-green-100 border-green-500 scale-110' : 'bg-slate-50 border-slate-300 scale-100'}`}>
@@ -715,7 +745,7 @@
                 {output && <div className="absolute inset-0 rounded-full border-4 border-green-400 opacity-50 pulse-marker"></div>}
                 
                 <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">{t.sum}</div>
-                <div className="text-5xl font-black text-slate-800 my-1">{sum}</div>
+                <div className="text-5xl font-black text-slate-800 my-1">{totalSum}</div>
                 <div className="w-16 h-1 bg-slate-200 rounded-full mb-2"></div>
                 <div className="text-xs font-bold text-slate-500">{t.threshold}: {threshold}</div>
               </div>
@@ -737,8 +767,13 @@
              <span className="opacity-50">{t.calc}: </span>
              <span>({inputs.friends} × {weights.friends})</span> + 
              <span>({inputs.food} × {weights.food})</span> + 
-             <span>({inputs.rain} × {weights.rain})</span> = 
-             <span className={`font-bold ml-2 text-lg ${output ? 'text-green-400' : 'text-white'}`}>{sum}</span>
+             <span>({inputs.rain} × {weights.rain})</span> 
+             <span className="text-purple-400"> + {bias} (Bias)</span> = 
+             <span className={`font-bold ml-2 text-lg ${output ? 'text-green-400' : 'text-white'}`}>{totalSum}</span>
+          </div>
+          
+           <div className="mt-4 text-center text-xs text-slate-400 italic">
+            {t.bias_desc}
           </div>
 
         </div>
