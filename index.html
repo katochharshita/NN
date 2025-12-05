@@ -20,7 +20,7 @@
       from { opacity: 0; transform: scale(0.98); }
       to { opacity: 1; transform: scale(1); }
     }
-    .animate-fadeIn { animation: fadeIn 0.5s ease-out forwards; }
+    .animate-fadeIn { animation: fadeIn 0.2s ease-out forwards; }
     
     @keyframes pulse-ring {
       0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7); }
@@ -205,7 +205,7 @@
         big_trans_desc_3: "Força da Sinapse torna-se Pesos (w).",
         big_trans_desc_4: "O disparo do Axônio torna-se a Saída (y).",
         s3_title: "O Decisor da Festa",
-        s3_desc: "Configure Entradas (Fatos), Pesos (Importância) e Viés (Humor) para ativar o cérebro!",
+        s3_desc: "Configure as Entradas (Fatos) e ajuste os Pesos (Importância) para ativar o cérebro!",
         inputs_x: "Entradas (x)",
         weights_w: "Pesos (w)",
         neuron_y: "Neurônio (y)",
@@ -264,7 +264,7 @@
         big_trans_desc_3: "La fuerza de la sinapsis se convierte en Pesos (w).",
         big_trans_desc_4: "El disparo del Axón se convierte en la Salida (y).",
         s3_title: "El Decisor de Fiesta",
-        s3_desc: "¡Configura Entradas (Hechos), Pesos (Importancia) y Sesgo (Ánimo) para encender el cerebro!",
+        s3_desc: "¡Configura las Entradas (Hechos) y ajusta los Pesos (Importancia) para encender el cerebro!",
         inputs_x: "Entradas (x)",
         weights_w: "Pesos (w)",
         neuron_y: "Neurona (y)",
@@ -363,20 +363,23 @@
                   <div className="h-8 w-px bg-slate-200"></div>
 
                   <div className="relative group">
-                    <button className="flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-purple-600 transition-colors">
+                    <button className="flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-purple-600 transition-colors py-2">
                       <Globe size={18} />
                       <span className="uppercase">{lang}</span>
                     </button>
-                    <div className="absolute right-0 mt-2 w-32 bg-white rounded-lg shadow-xl border border-slate-100 overflow-hidden hidden group-hover:block animate-fadeIn">
-                       {languages.map(l => (
-                         <button 
-                           key={l.code}
-                           onClick={() => setLang(l.code)}
-                           className={`w-full text-left px-4 py-2 text-sm hover:bg-purple-50 ${lang === l.code ? 'text-purple-600 font-bold bg-purple-50' : 'text-slate-600'}`}
-                         >
-                           {l.label}
-                         </button>
-                       ))}
+                    {/* Updated Dropdown with padding bridge */}
+                    <div className="absolute right-0 top-full pt-2 w-32 hidden group-hover:block animate-fadeIn z-50">
+                       <div className="bg-white rounded-lg shadow-xl border border-slate-100 overflow-hidden">
+                         {languages.map(l => (
+                           <button 
+                             key={l.code}
+                             onClick={() => setLang(l.code)}
+                             className={`w-full text-left px-4 py-2 text-sm hover:bg-purple-50 ${lang === l.code ? 'text-purple-600 font-bold bg-purple-50' : 'text-slate-600'}`}
+                           >
+                             {l.label}
+                           </button>
+                         ))}
+                       </div>
                     </div>
                   </div>
               </div>
@@ -469,7 +472,7 @@
             
             {/* IMAGE CONTAINER WITH HOTSPOTS */}
             <div className="relative w-full max-w-lg rounded-xl overflow-hidden shadow-lg border-2 border-slate-100 bg-white">
-              {/* IMPORTANT: Ensure 'NeuronImage.jpg' is in the same folder as this HTML file */}
+              {/* IMPORTANT: Ensure 'Neuron_Image.jpg' is in the same folder as this HTML file */}
               <img 
                 src="Neuron_Image.jpg" 
                 alt="Biological Neuron Diagram" 
